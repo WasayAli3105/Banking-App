@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Nexus Bank</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>🏦</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030d0c;--bg2:#071412;--bg3:#0d1f1d;
+  --card:#0d1f1d;--card2:rgba(13,31,29,0.7);
+  --border:rgba(20,184,166,0.12);--border2:rgba(20,184,166,0.28);
+  --teal:#14b8a6;--teal2:#2dd4bf;--teal3:rgba(20,184,166,0.1);
+  --gold:#f59e0b;--gold2:rgba(245,158,11,0.1);--goldbrd:rgba(245,158,11,0.25);
+  --red:#ef4444;--redbg:rgba(239,68,68,0.08);--redbrd:rgba(239,68,68,0.2);
+  --green:#10b981;--greenbg:rgba(16,185,129,0.08);--greenbrd:rgba(16,185,129,0.2);
+  --text:#e2faf8;--text2:#7ab8b3;--text3:#2d6b66;
+  --shadow:0 4px 24px rgba(0,0,0,0.5);--shadow2:0 0 0 3px rgba(20,184,166,0.1);
+}
+[data-theme="light"]{
+  --bg:#f0fdf9;--bg2:#ffffff;--bg3:#e6faf6;
+  --card:#ffffff;--card2:rgba(255,255,255,0.8);
+  --border:rgba(13,148,136,0.15);--border2:rgba(13,148,136,0.35);
+  --teal:#0d9488;--teal2:#14b8a6;--teal3:rgba(13,148,136,0.08);
+  --gold:#d97706;--gold2:rgba(217,119,6,0.08);--goldbrd:rgba(217,119,6,0.25);
+  --red:#dc2626;--redbg:rgba(220,38,38,0.06);--redbrd:rgba(220,38,38,0.2);
+  --green:#059669;--greenbg:rgba(5,150,105,0.06);--greenbrd:rgba(5,150,105,0.2);
+  --text:#0f1f1d;--text2:#2d6b66;--text3:#7ab8b3;
+  --shadow:0 4px 20px rgba(13,148,136,0.08);--shadow2:0 0 0 3px rgba(13,148,136,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;cursor:none}
+body{font-family:'Urbanist',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .3s,color .3s}
+
+/* CURSOR */
+.cur{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--teal);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen}
+.cur-ring{position:fixed;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--teal);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.45;transition:width .18s,height .18s,opacity .2s}
+body.c-hover .cur-ring{width:50px;height:50px;opacity:.2}
+body.c-click .cur-ring{width:22px;height:22px;opacity:.9}
+
+/* SIDEBAR */
+.sb{width:240px;min-height:100vh;position:fixed;left:0;top:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:0;z-index:50;transition:background .3s}
+.sb-top{padding:24px 20px;border-bottom:1px solid var(--border)}
+.sb-logo{display:flex;align-items:center;gap:11px;text-decoration:none;margin-bottom:20px}
+.sb-logo-ico{width:38px;height:38px;background:linear-gradient(135deg,var(--teal),var(--teal2));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 18px rgba(20,184,166,0.35);flex-shrink:0}
+.sb-logo-name{font-size:18px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:var(--text)}
+.sb-role-badge{display:flex;align-items:center;gap:9px;padding:10px 13px;background:rgba(20,184,166,0.08);border:1px solid var(--border2);border-radius:11px}
+[data-theme="light"] .sb-role-badge{background:var(--teal3)}
+.sb-role-ico{font-size:18px}
+.sb-role-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--teal2)}
+.sb-role-email{font-size:11px;color:var(--text3);margin-top:1px;font-family:'JetBrains Mono',monospace}
+
+.sbnav{padding:14px 12px;flex:1}
+.sbi{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--text2);transition:all .2s;margin-bottom:3px;text-decoration:none}
+.sbi:hover{background:var(--teal3);color:var(--text)}
+.sbi.active{background:var(--teal3);color:var(--teal2);border:1px solid var(--border2)}
+.sbi-ico{font-size:15px;width:20px;text-align:center}
+.sbi-badge{margin-left:auto;background:var(--teal);color:#030d0c;font-size:10px;font-weight:800;padding:2px 7px;border-radius:50px;min-width:20px;text-align:center}
+
+.sb-bot{padding:14px 12px;border-top:1px solid var(--border)}
+.sb-theme{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:11px;font-size:13px;font-weight:600;color:var(--text2);transition:all .2s;margin-bottom:4px}
+.sb-theme:hover{background:var(--teal3);color:var(--text)}
+.sb-logout{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:11px;font-size:13px;font-weight:600;color:var(--red);opacity:.7;transition:all .2s}
+.sb-logout:hover{background:var(--redbg);opacity:1}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;padding:36px;min-width:0;transition:background .3s}
+.pg-hd{margin-bottom:28px}
+.pg-hd h1{font-size:28px;font-weight:900;letter-spacing:-.5px;margin-bottom:5px}
+.pg-hd p{font-size:14px;color:var(--text2)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);transition:all .2s;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.06}
+.stat.s1::before{background:var(--teal)} .stat.s2::before{background:var(--gold)} .stat.s3::before{background:var(--green)} .stat.s4::before{background:var(--red)}
+.stat:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.35)}
+.stat-ico{font-size:22px;margin-bottom:14px}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1}
+.stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-top:6px}
+.cv{color:var(--teal2)} .cg{color:var(--gold)} .cgg{color:var(--green)} .cr{color:var(--red)}
+
+/* GRID LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:var(--shadow);transition:background .3s,border-color .3s}
+.card-hd{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.card-hd-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ico-teal{background:var(--teal3);border:1px solid var(--border2)}
+.ico-gold{background:var(--gold2);border:1px solid var(--goldbrd)}
+.card-hd h2{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.card-hd p{font-size:12px;color:var(--text3);margin-top:2px}
+
+/* FORM */
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:8px}
+.fg input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:12px 15px;font-size:14px;font-family:'Urbanist',sans-serif;color:var(--text);outline:none;transition:all .2s}
+.fg input::placeholder{color:var(--text3)}
+.fg input:focus{border-color:var(--teal);box-shadow:var(--shadow2)}
+.fg-hint{font-size:11px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:4px}
+
+.btn-pri{width:100%;background:linear-gradient(135deg,var(--teal),var(--teal2));border:none;border-radius:11px;padding:14px;font-size:14px;font-weight:800;font-family:'Urbanist',sans-serif;color:#030d0c;transition:all .2s;margin-top:8px;letter-spacing:.3px;box-shadow:0 4px 18px rgba(20,184,166,.25);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-pri:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(20,184,166,.38)}
+
+/* RESULT BOX */
+.result-box{display:none;background:var(--greenbg);border:1px solid var(--greenbrd);border-radius:13px;padding:18px;margin-top:14px;animation:fadeIn .4s ease}
+.result-box.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.rb-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.rb-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.rb-row:last-child{border-bottom:none}
+.rb-key{font-size:12px;color:var(--text2)}
+.rb-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text);font-weight:600}
+.rb-val.highlight{color:var(--teal2);font-size:14px}
+.copy-btn{background:var(--teal3);border:1px solid var(--border2);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:700;color:var(--teal2);font-family:'Urbanist',sans-serif;margin-left:8px;transition:all .2s}
+.copy-btn:hover{background:var(--teal);color:#030d0c}
+
+/* ACCOUNTS TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg3);padding:12px 16px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--teal3)}
+.acc-no{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--teal2);font-weight:600}
+.bal-cell{font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--green)}
+.date-cell{font-size:12px;color:var(--text3)}
+.av{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--teal3),rgba(20,184,166,.2));border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--teal2);margin-right:10px;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.name-cell{display:flex;align-items:center}
+.empty-row td{text-align:center;padding:40px;color:var(--text3);font-size:14px}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:28px;right:28px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:13px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px;animation:tIn .3s ease;min-width:240px;box-shadow:var(--shadow)}
+@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.ok{border-left:3px solid var(--green)}
+.toast.err{border-left:3px solid var(--red)}
+
+/* ACTIONS */
+.btn-toggle {background:var(--bg3);border:1px solid var(--border2);padding:7px 14px;border-radius:9px;font-size:11px;font-weight:800;color:var(--text2);font-family:'Urbanist',sans-serif;transition:all .3s cubic-bezier(.4,0,.2,1);display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-transform:uppercase;letter-spacing:.5px}
+.btn-toggle.freeze:hover {background:var(--redbg);border-color:var(--red);color:var(--red);box-shadow:0 4px 14px rgba(239,68,68,.15);transform:translateY(-1px)}
+.btn-toggle.unfreeze {background:rgba(239,68,68,.06);border-color:var(--redbrd);color:var(--red)}
+.btn-toggle.unfreeze:hover {background:var(--greenbg);border-color:var(--green);color:var(--green);box-shadow:0 4px 14px rgba(16,185,129,.15);transform:translateY(-1px)}
+
+/* TOGGLE SWITCH */
+.switch{position:relative;display:inline-block;width:38px;height:22px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);transition:.3s;border-radius:34px}
+.slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background-color:rgba(255,255,255,0.6);transition:.3s;border-radius:50%}
+input:checked + .slider{background-color:var(--red);border-color:var(--red)}
+input:checked + .slider:before{transform:translateX(16px);background-color:#fff}
+
+/* RESPONSIVE & POLISH */
+.mobile-header { display:none; align-items:center; justify-content:space-between; padding:15px 20px; background:var(--bg2); border-bottom:1px solid var(--border); margin-bottom: 20px; border-radius: 12px; box-shadow: var(--shadow); }
+.hamburger { font-size: 24px; cursor: pointer; background: var(--teal3); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border2); color: var(--teal2); }
+@media(max-width: 900px) {
+  .sb { transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; }
+  .sb.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 15px; }
+  .mobile-header { display: flex; }
+  .layout { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+}
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s; }
+.sidebar-overlay.show { display: block; opacity: 1; }
+
+.notif-bell { position: relative; cursor: pointer; font-size: 18px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg3); border-radius: 50%; border: 1px solid var(--border2); transition: all 0.2s; box-shadow: var(--shadow); }
+.notif-bell:hover { background: var(--teal3); transform: translateY(-2px); }
+.notif-badge { position: absolute; top: -2px; right: -2px; background: var(--red); color: white; font-size: 10px; font-weight: 900; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--card); }
+@media(min-width: 901px) { #desktop-bell { display: flex !important; } }
+
+/* SCROLL PROGRESS */
+#scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 3px; background: linear-gradient(90deg, var(--teal), var(--teal2)); z-index: 9999; transition: width 0.1s; }
+
+/* MODERN ANIMATIONS */
+@keyframes slideUpFade { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+.animate-enter { animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+.delay-1 { animation-delay: 0.05s; } .delay-2 { animation-delay: 0.1s; } .delay-3 { animation-delay: 0.15s; } .delay-4 { animation-delay: 0.2s; } .delay-5 { animation-delay: 0.25s; }
+body { animation: pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes pageFadeIn { from{ opacity:0; transform: scale(0.98); } to{ opacity:1; transform: scale(1); } }
+body.page-exit { opacity: 0 !important; transform: scale(0.98) !important; transition: all 0.3s ease-in !important; }
+.tilt-card { transform-style: preserve-3d; }
+</style>
+</head>
+<body>
+<div id="scroll-progress"></div>
+<div class="sidebar-overlay" id="sb-overlay" onclick="toggleSidebar()"></div>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="cur-ring"></div>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-top">
+    <a class="sb-logo" href="index.html">
+      <div class="sb-logo-ico">🏦</div>
+      <span class="sb-logo-name">Nexus</span>
+    </a>
+    <div class="sb-role-badge">
+      <span class="sb-role-ico">🛡️</span>
+      <div>
+        <div class="sb-role-name">Administrator</div>
+        <div class="sb-role-email" id="sb-email">—</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sbnav">
+    <div class="sbi active"><span class="sbi-ico">🏠</span> Dashboard</div>
+    <div class="sbi" onclick="scrollTo('create')"><span class="sbi-ico">➕</span> Create Account</div>
+    <div class="sbi" onclick="scrollTo('accounts')"><span class="sbi-ico">👥</span> All Accounts <span class="sbi-badge" id="acc-count">0</span></div>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-theme" onclick="toggleTheme()"><span>🌙</span> <span id="theme-lbl">Dark Mode</span></div>
+    <div class="sb-logout" onclick="logout()"><span>🚪</span> Sign Out</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- MOBILE HEADER -->
+  <div class="mobile-header">
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+    <div style="font-weight: 900; font-size: 18px; letter-spacing: 1px;">Nexus Admin</div>
+    <div class="notif-bell" onclick="toast('You have 0 new notifications', 'ok')">
+      🔔<div class="notif-badge" style="display:none">0</div>
+    </div>
+  </div>
+
+  <div class="pg-hd animate-enter delay-1" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>Manage customers, oversee operations, and monitor system health.</p>
+    </div>
+    
+    <div style="display:flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+      <!-- EMERGENCY STOP -->
+      <div style="display:flex;align-items:center;gap:12px;background:var(--redbg);border:1px solid var(--redbrd);padding:10px 18px;border-radius:14px">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:6px"><div style="width:8px;height:8px;background:var(--red);border-radius:50%;box-shadow:0 0 6px var(--red);animation:pulse 2s infinite"></div> Emergency Stop</div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px">Halt all transactions globally</div>
+        </div>
+        <label class="switch" style="margin-left:8px">
+          <input type="checkbox" id="global-halt" onchange="toggleHalt()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="notif-bell" style="display:none;" id="desktop-bell" onclick="toast('You have 0 new notifications', 'ok')">
+        🔔<div class="notif-badge" style="display:none">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats animate-enter delay-2">
+    <div class="stat tilt-card s1"><div class="stat-ico">👥</div><div class="stat-val cv" id="st-total">0</div><div class="stat-lbl">Total Accounts</div></div>
+    <div class="stat tilt-card s2"><div class="stat-ico">💰</div><div class="stat-val cg" id="st-balance">0</div><div class="stat-lbl">Total Deposits</div></div>
+    <div class="stat tilt-card s3"><div class="stat-ico">📅</div><div class="stat-val cgg" id="st-today">0</div><div class="stat-lbl">Opened Today</div></div>
+    <div class="stat tilt-card s4"><div class="stat-ico">🔄</div><div class="stat-val cr" id="st-txns">0</div><div class="stat-lbl">Transactions</div></div>
+  </div>
+
+  <div class="layout animate-enter delay-3">
+    <!-- CREATE ACCOUNT -->
+    <div class="card tilt-card" id="create">
+      <div class="card-hd">
+        <div class="card-hd-ico ico-teal">➕</div>
+        <div><h2>Create New Account</h2><p>Register a new customer and generate credentials</p></div>
+      </div>
+      <div class="fg">
+        <label>Full Name *</label>
+        <input type="text" id="f-name" placeholder="e.g. Ahmed Khan">
+      </div>
+      <div class="fg">
+        <label>Initial Deposit (PKR) *</label>
+        <input type="number" id="f-deposit" placeholder="e.g. 50000" min="1">
+        <div class="fg-hint">💡 Minimum initial deposit required</div>
+      </div>
+      <div class="fg">
+        <label>Customer Email *</label>
+        <input type="email" id="f-email" placeholder="customer@email.com">
+      </div>
+      <button class="btn-pri" onclick="createAccount()">🚀 Create Account & Generate Credentials</button>
+
+      <!-- RESULT -->
+      <div class="result-box" id="result-box">
+        <div class="rb-title">✅ Account Created Successfully</div>
+        <div class="rb-row">
+          <span class="rb-key">Account Number</span>
+          <span><span class="rb-val highlight" id="rb-accno">—</span><button class="copy-btn" onclick="copyText('rb-accno')">Copy</button></span>
+        </div>
+        <div class="rb-row">
+          <span class="rb-key">Password</span>
+          <span><span class="rb-val highlight" id="rb-pass">—</span><button class="copy-btn" onclick="copyText('rb-pass')">Copy</button></span>
+        </div>
+        <div class="rb-row"><span class="rb-key">Customer Name</span><span class="rb-val" id="rb-name">—</span></div>
+        <div class="rb-row"><span class="rb-key">Opening Balance</span><span class="rb-val" id="rb-bal">—</span></div>
+        <div class="rb-row"><span class="rb-key">Email</span><span class="rb-val" id="rb-email">—</span></div>
+      </div>
+    </div>
+
+    <!-- ACCOUNTS TABLE -->
+    <div class="card tilt-card" id="accounts">
+      <div class="card-hd">
+        <div class="card-hd-ico ico-gold">👥</div>
+        <div><h2>All Customer Accounts</h2><p>Live balances and account overview</p></div>
+      </div>
+      <div style="margin-bottom:14px">
+        <input type="text" id="acc-search" placeholder="🔍 Search by name, account no, or email..." oninput="renderTable()" style="width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:11px 15px;font-size:13px;font-family:'Urbanist',sans-serif;color:var(--text);outline:none;transition:all .2s">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Account No.</th>
+              <th>Email</th>
+              <th>Balance</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="accounts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-wrap" id="tw"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.addEventListener('mousedown',()=>document.body.classList.add('c-click'));
+document.addEventListener('mouseup',()=>document.body.classList.remove('c-click'));
+setTimeout(()=>document.querySelectorAll('button,.sbi,.sb-theme,.sb-logout,.stat,.copy-btn,.rb-val').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('c-hover'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('c-hover'));
+}),300);
+
+// ── THEME ──
+const th=localStorage.getItem('nx_theme')||'dark';
+document.documentElement.setAttribute('data-theme',th);
+document.body.setAttribute('data-theme',th);
+document.getElementById('theme-lbl').textContent=th==='dark'?'Dark Mode':'Light Mode';
+function toggleTheme(){
+  const t=document.body.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  document.body.setAttribute('data-theme',t);
+  localStorage.setItem('nx_theme',t);
+  document.getElementById('theme-lbl').textContent=t==='dark'?'Dark Mode':'Light Mode';
+}
+
+// ── RESPONSIVE ANIMATIONS ──
+function toggleSidebar() {
+  document.querySelector('.sb').classList.toggle('open');
+  document.getElementById('sb-overlay').classList.toggle('show');
+}
+window.addEventListener('scroll', () => {
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById('scroll-progress').style.width = scrolled + '%';
+});
+function animateValue(id, start, end, duration, isCurrency=false) {
+  const obj = document.getElementById(id);
+  if(!obj) return;
+  let startTimestamp = null;
+  const step = (timestamp) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    const val = progress === 1 ? end : start + (end - start) * ease;
+    if(isCurrency) {
+      if(val >= 1e6) obj.textContent = (val/1e6).toFixed(1)+'M';
+      else if(val >= 1000) obj.textContent = (val/1000).toFixed(0)+'K';
+      else obj.textContent = Math.floor(val);
+    } else {
+      obj.textContent = Math.floor(val);
+    }
+    if (progress < 1) window.requestAnimationFrame(step);
+  };
+  window.requestAnimationFrame(step);
+}
+
+// ── AUTH GUARD ──
+const sess=sessionStorage.getItem('nx_session');
+if(!sess)location.href='index.html';
+const user=JSON.parse(sess||'{}');
+if(user.role!=='admin')location.href='index.html';
+if(window.VanillaTilt) VanillaTilt.init(document.querySelectorAll(".tilt-card"), { max: 3, speed: 1000, glare: true, "max-glare": 0.05 });
+
+// ── GLOBAL HALT LOGIC ──
+const isHalted = localStorage.getItem('nx_global_halt') === 'true';
+if(isHalted) {
+  const chk = document.getElementById('global-halt');
+  if(chk) chk.checked = true;
+}
+
+function toggleHalt() {
+  const halt = document.getElementById('global-halt').checked;
+  localStorage.setItem('nx_global_halt', halt ? 'true' : 'false');
+  toast(halt ? 'SYSTEM HALTED: All transactions are now blocked globally.' : 'SYSTEM ACTIVE: Transactions resumed.', halt ? 'err' : 'ok');
+}
+
+// ── HELPERS ──
+const getAccounts=()=>JSON.parse(localStorage.getItem('nx_accounts')||'[]');
+const saveAccounts=a=>localStorage.setItem('nx_accounts',JSON.stringify(a));
+const getTxns=()=>JSON.parse(localStorage.getItem('nx_txns')||'[]');
+const saveTxns=t=>localStorage.setItem('nx_txns',JSON.stringify(t));
+
+function genAccountNo(){
+  return 'NX'+String(Date.now()).slice(-6)+String(Math.floor(Math.random()*900)+100);
+}
+function genPassword(){
+  const chars='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#!';
+  let pw='';
+  for(let i=0;i<8;i++) pw+=chars[Math.floor(Math.random()*chars.length)];
+  return pw;
+}
+
+function toast(msg,type='ok'){
+  const w=document.getElementById('tw'),t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':'❌'}</span><span>${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},3500);
+}
+
+function scrollTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+function copyText(id){
+  const val=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(val).then(()=>toast('Copied to clipboard!'));
+}
+
+// ── CREATE ACCOUNT ──
+function createAccount(){
+  const name=document.getElementById('f-name').value.trim();
+  const deposit=parseFloat(document.getElementById('f-deposit').value);
+  const email=document.getElementById('f-email').value.trim();
+  if(!name||!deposit||!email){toast('Please fill all fields','err');return;}
+  if(deposit<100){toast('Minimum deposit is PKR 100','err');return;}
+  const accounts=getAccounts();
+  if(accounts.find(a=>a.email===email)){toast('Email already registered','err');return;}
+
+  const accountNo=genAccountNo();
+  const password=genPassword();
+  const newAcc={
+    id:'C'+Date.now(),
+    accountNo,name,email,password,
+    balance:deposit,
+    openedAt:new Date().toISOString(),
+    role:'customer'
+  };
+
+  accounts.push(newAcc);
+  saveAccounts(accounts);
+
+  // Log opening txn
+  const txns=getTxns();
+  txns.push({id:'T'+Date.now(),type:'opening_deposit',accountNo,amount:deposit,desc:'Account Opening Deposit',date:new Date().toISOString()});
+  saveTxns(txns);
+
+  // Show result
+  document.getElementById('rb-accno').textContent=accountNo;
+  document.getElementById('rb-pass').textContent=password;
+  document.getElementById('rb-name').textContent=name;
+  document.getElementById('rb-bal').textContent='PKR '+deposit.toLocaleString();
+  document.getElementById('rb-email').textContent=email;
+  document.getElementById('result-box').classList.add('show');
+
+  // Clear form
+  document.getElementById('f-name').value='';
+  document.getElementById('f-deposit').value='';
+  document.getElementById('f-email').value='';
+
+  toast(`Account created for ${name}!`);
+  renderAll();
+}
+
+// ── RENDER ──
+let prevTotal = 0, prevBal = 0, prevToday = 0, prevTxns = 0;
+function renderStats(){
+  const accounts=getAccounts();
+  const txns=getTxns();
+  const today=new Date().toDateString();
+  
+  const curTotal = accounts.length;
+  const curBal = accounts.reduce((s,a)=>s+a.balance,0);
+  const curToday = accounts.filter(a=>new Date(a.openedAt).toDateString()===today).length;
+  const curTxns = txns.length;
+
+  animateValue('st-total', prevTotal, curTotal, 1500);
+  animateValue('st-balance', prevBal, curBal, 1500, true);
+  animateValue('st-today', prevToday, curToday, 1500);
+  animateValue('st-txns', prevTxns, curTxns, 1500);
+  
+  prevTotal = curTotal; prevBal = curBal; prevToday = curToday; prevTxns = curTxns;
+  
+  document.getElementById('acc-count').textContent=curTotal;
+}
+
+function renderTable(){
+  const accounts=getAccounts();
+  const tbody=document.getElementById('accounts-tbody');
+  const searchVal=(document.getElementById('acc-search')?.value||'').trim().toLowerCase();
+  const filtered=searchVal?accounts.filter(a=>
+    a.name.toLowerCase().includes(searchVal)||
+    a.accountNo.toLowerCase().includes(searchVal)||
+    a.email.toLowerCase().includes(searchVal)
+  ):accounts;
+  if(!filtered.length){
+    tbody.innerHTML=`<tr class="empty-row"><td colspan="6">${searchVal?'🔍 No matching accounts found':'📭 No accounts yet. Create the first one!'}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML=filtered.map((a,i)=>{
+    const isFrozen = a.status === 'frozen';
+    const statusBadge = isFrozen 
+      ? `<span style="background:var(--redbg);color:var(--red);padding:5px 12px;border-radius:20px;font-size:10px;font-weight:800;border:1px solid var(--redbrd);display:inline-flex;align-items:center;gap:6px"><div style="width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 6px var(--red)"></div> FROZEN</span>`
+      : `<span style="background:var(--greenbg);color:var(--green);padding:5px 12px;border-radius:20px;font-size:10px;font-weight:800;border:1px solid var(--greenbrd);display:inline-flex;align-items:center;gap:6px"><div style="width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)"></div> ACTIVE</span>`;
+    
+    return `
+    <tr style="animation:fadeIn .3s ease ${i*.05}s both">
+      <td><div class="name-cell"><div class="av">${a.name[0].toUpperCase()}</div>${a.name}</div></td>
+      <td><span class="acc-no">${a.accountNo}</span></td>
+      <td><span style="font-size:12px;color:var(--text2)">${a.email}</span></td>
+      <td><span class="bal-cell">PKR ${Number(a.balance).toLocaleString()}</span></td>
+      <td>${statusBadge}</td>
+      <td>
+        <button class="btn-toggle ${isFrozen ? 'unfreeze' : 'freeze'}" onclick="toggleFreeze('${a.accountNo}')">
+          ${isFrozen ? '🔓 Unfreeze' : '❄️ Freeze'}
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleFreeze(accNo) {
+  const accounts = getAccounts();
+  const acc = accounts.find(a => a.accountNo === accNo);
+  if(!acc) return;
+  acc.status = acc.status === 'frozen' ? 'active' : 'frozen';
+  saveAccounts(accounts);
+  toast(acc.status === 'frozen' ? 'Account Frozen' : 'Account Unfrozen', acc.status === 'frozen' ? 'err' : 'ok');
+  renderTable();
+}
+
+function renderAll(){renderStats();renderTable();}
+function logout(){sessionStorage.removeItem('nx_session');document.body.classList.add('page-exit');setTimeout(()=>location.href='index.html', 300);}
+
+renderAll();
+setInterval(renderAll,5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Bank — Secure Banking Portal</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>🏦</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030d0c;--bg2:#071412;--bg3:#0d1f1d;--card:#0d1f1d;--border:rgba(20,184,166,.12);--border2:rgba(20,184,166,.28);--teal:#14b8a6;--teal2:#2dd4bf;--teal3:rgba(20,184,166,.1);--red:#ef4444;--green:#10b981;--text:#e2faf8;--text2:#7ab8b3;--text3:#2d6b66;--shadow:0 4px 32px rgba(0,0,0,.6)}
+[data-theme="light"]{--bg:#f0fdf9;--bg2:#fff;--bg3:#e6faf6;--card:#fff;--border:rgba(13,148,136,.15);--border2:rgba(13,148,136,.35);--teal:#0d9488;--teal2:#14b8a6;--teal3:rgba(13,148,136,.08);--red:#dc2626;--green:#059669;--text:#0f1f1d;--text2:#2d6b66;--text3:#7ab8b3;--shadow:0 4px 24px rgba(13,148,136,.1)}
+*{margin:0;padding:0;box-sizing:border-box;cursor:none}
+body{font-family:'Urbanist',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;transition:all .3s;overflow:hidden}
+.cur{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--teal);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen}
+.cur-ring{position:fixed;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--teal);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.45;transition:width .18s,height .18s}
+body.ch .cur-ring{width:50px;height:50px;opacity:.2} body.cc .cur-ring{width:22px;height:22px;opacity:.9}
+.bg1{position:fixed;width:500px;height:500px;top:-150px;left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.1),transparent 70%);filter:blur(60px);pointer-events:none;z-index:0}
+.bg2{position:fixed;width:400px;height:400px;bottom:-100px;right:-80px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.07),transparent 70%);filter:blur(60px);pointer-events:none;z-index:0}
+.grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(20,184,166,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(20,184,166,.04) 1px,transparent 1px);background-size:56px 56px;pointer-events:none}
+[data-theme="light"] .grid{background-image:linear-gradient(rgba(13,148,136,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(13,148,136,.05) 1px,transparent 1px)}
+.tbtn{position:fixed;top:20px;right:20px;z-index:100;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;box-shadow:var(--shadow)}
+.tbtn:hover{background:var(--teal3)}
+.wrap{position:relative;z-index:2;width:100%;max-width:1060px;display:grid;grid-template-columns:1.15fr 1fr;background:var(--card);border:1px solid var(--border2);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);animation:rise .65s cubic-bezier(.16,1,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.lp{padding:50px 44px;background:linear-gradient(160deg,#020c0b 0%,#061110 40%,#091a18 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.lp::before{content:'';position:absolute;top:-50px;right:-50px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.12),transparent 70%);pointer-events:none}
+[data-theme="light"] .lp{background:linear-gradient(160deg,#0a2622 0%,#123b36 50%,#0d3330 100%)}
+.lp-logo{display:flex;align-items:center;gap:13px}
+.lp-ico{width:46px;height:46px;background:linear-gradient(135deg,#0d9488,#2dd4bf);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 0 24px rgba(20,184,166,.4)}
+.lp-nm{font-size:23px;font-weight:900;letter-spacing:2px;color:#e2faf8;text-transform:uppercase}
+.lp-tg{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:.8px;margin-top:2px}
+.lp-hero h2{font-size:clamp(28px,3.3vw,44px);font-weight:900;line-height:1.06;letter-spacing:-1.5px;color:#e2faf8;margin-bottom:13px}
+.lp-hero h2 em{font-style:normal;color:#2dd4bf}
+.lp-hero p{font-size:13px;color:rgba(255,255,255,.38);line-height:1.75;max-width:300px}
+.lp-rl{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,.2);font-weight:700;margin-bottom:10px}
+.rc{display:flex;align-items:center;gap:11px;padding:11px 14px;border-radius:11px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);margin-bottom:8px;transition:all .2s}
+.rc:hover{border-color:rgba(20,184,166,.2);background:rgba(20,184,166,.04)}
+.rc-ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.rc-role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.75)}
+.rc-desc{font-size:10px;color:rgba(255,255,255,.28);margin-top:1px}
+.rc-creds{margin-left:auto;text-align:right}
+.rc-creds code{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,.32);background:rgba(255,255,255,.06);padding:2px 7px;border-radius:4px;margin-bottom:2px}
+.rp{padding:50px 44px;background:var(--bg2);display:flex;flex-direction:column;justify-content:center}
+[data-theme="dark"] .rp{background:#071412}
+.rp h1{font-size:27px;font-weight:900;letter-spacing:-.5px;margin-bottom:5px}
+.rp-sub{font-size:14px;color:var(--text2);margin-bottom:26px}
+.rtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:22px}
+.rtab{padding:10px 6px;border-radius:8px;text-align:center;transition:all .2s;border:1px solid transparent}
+.rtab:hover{background:var(--teal3)}
+.rtab.active{background:var(--card);border-color:var(--border2);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+[data-theme="dark"] .rtab.active{background:#0d1f1d}
+.rtab-i{font-size:19px;display:block;margin-bottom:3px}
+.rtab-l{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text2)}
+.rtab.active .rtab-l{color:var(--teal2)}
+.err{display:none;align-items:center;gap:8px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px}
+.err.show{display:flex}
+.fg{margin-bottom:15px}
+.fg label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:7px}
+.fg input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:13px 15px;font-size:14px;font-family:'Urbanist',sans-serif;color:var(--text);outline:none;transition:all .2s}
+.fg input::placeholder{color:var(--text3)}
+.fg input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(20,184,166,.1)}
+.btn-lg{width:100%;background:linear-gradient(135deg,var(--teal),var(--teal2));border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:900;font-family:'Urbanist',sans-serif;color:#030d0c;transition:all .2s;margin-top:6px;letter-spacing:.3px;box-shadow:0 4px 20px rgba(20,184,166,.28)}
+.btn-lg:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(20,184,166,.4)}
+.div-or{display:flex;align-items:center;gap:12px;margin:20px 0}
+.div-or::before,.div-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.div-or span{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3)}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qb{background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:12px 8px;text-align:center;transition:all .2s}
+.qb:hover{border-color:var(--teal);background:var(--teal3);transform:translateY(-2px)}
+.qb-i{font-size:21px;display:block;margin-bottom:4px}
+.qb-l{font-size:11px;font-weight:800;color:var(--text);text-transform:uppercase;letter-spacing:.5px}
+.qb-s{font-size:10px;color:var(--text3);display:block;margin-top:2px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(max-width:780px){.wrap{grid-template-columns:1fr;max-width:420px}.lp{display:none}.rp{padding:40px 24px}}
+</style>
+</head>
+<body>
+<div class="cur" id="c"></div>
+<div class="cur-ring" id="r"></div>
+<div class="bg1"></div><div class="bg2"></div><div class="grid"></div>
+<div class="tbtn" onclick="toggleTheme()" id="tb">🌙</div>
+<div class="wrap">
+  <div class="lp">
+    <div class="lp-logo">
+      <div class="lp-ico">🏦</div>
+      <div><div class="lp-nm">Nexus Bank</div><div class="lp-tg">Multi-Role Digital Banking Portal</div></div>
+    </div>
+    <div class="lp-hero">
+      <h2>Secure.<br><em>Reliable.</em><br>Digital.</h2>
+      <p>Complete banking management with role-based access for Admins, Customers and Tellers.</p>
+    </div>
+    <div>
+      <div class="lp-rl">Pre-loaded Credentials</div>
+      <div class="rc"><div class="rc-ic" style="background:rgba(20,184,166,.12)">🛡️</div><div><div class="rc-role">Admin</div><div class="rc-desc">Account provisioning</div></div><div class="rc-creds"><code>admin@nexus.com</code><code>admin@123</code></div></div>
+      <div class="rc"><div class="rc-ic" style="background:rgba(245,158,11,.12)">🏧</div><div><div class="rc-role">Teller</div><div class="rc-desc">Cash operations</div></div><div class="rc-creds"><code>teller@nexus.com</code><code>teller@123</code></div></div>
+      <div class="rc"><div class="rc-ic" style="background:rgba(16,185,129,.12)">👤</div><div><div class="rc-role">Customer</div><div class="rc-desc">Created by Admin</div></div><div class="rc-creds"><code>demo@nexus.com</code><code>demo@123</code></div></div>
+    </div>
+  </div>
+  <div class="rp">
+    <h1>Welcome Back 👋</h1>
+    <p class="rp-sub">Sign in to Nexus Bank Portal</p>
+    <div class="rtabs">
+      <div class="rtab active" id="rt-admin" onclick="sel('admin')"><span class="rtab-i">🛡️</span><span class="rtab-l">Admin</span></div>
+      <div class="rtab" id="rt-teller" onclick="sel('teller')"><span class="rtab-i">🏧</span><span class="rtab-l">Teller</span></div>
+      <div class="rtab" id="rt-customer" onclick="sel('customer')"><span class="rtab-i">👤</span><span class="rtab-l">Customer</span></div>
+    </div>
+    <div class="err" id="err">⚠️ Invalid credentials. Please try again.</div>
+    <div class="fg"><label>Email</label><input type="email" id="em" placeholder="Enter your email" autocomplete="email"></div>
+    <div class="fg"><label>Password</label><input type="password" id="pw" placeholder="••••••••"></div>
+    <button class="btn-lg" id="loginbtn" onclick="doLogin()">🔐 Sign In to Nexus Bank</button>
+    <div class="div-or"><span>Quick Demo Access</span></div>
+    <div class="qgrid">
+      <div class="qb" onclick="quick('admin')"><span class="qb-i">🛡️</span><span class="qb-l">Admin</span><span class="qb-s">Full access</span></div>
+      <div class="qb" onclick="quick('teller')"><span class="qb-i">🏧</span><span class="qb-l">Teller</span><span class="qb-s">Cash ops</span></div>
+      <div class="qb" onclick="quick('customer')"><span class="qb-i">👤</span><span class="qb-l">Customer</span><span class="qb-s">Demo acc</span></div>
+    </div>
+  </div>
+</div>
+<script>
+const C=document.getElementById('c'),R=document.getElementById('r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;C.style.left=mx+'px';C.style.top=my+'px'});
+(function l(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;R.style.left=rx+'px';R.style.top=ry+'px';requestAnimationFrame(l)})();
+document.addEventListener('mousedown',()=>document.body.classList.add('cc'));
+document.addEventListener('mouseup',()=>document.body.classList.remove('cc'));
+setTimeout(()=>document.querySelectorAll('button,.rtab,.qb,.tbtn,.rc').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+}),200);
+const st=localStorage.getItem('nx_theme')||'dark';
+document.documentElement.setAttribute('data-theme',st);document.body.setAttribute('data-theme',st);
+document.getElementById('tb').textContent=st==='dark'?'🌙':'☀️';
+function toggleTheme(){const t=document.body.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',t);document.body.setAttribute('data-theme',t);localStorage.setItem('nx_theme',t);document.getElementById('tb').textContent=t==='dark'?'🌙':'☀️';}
+function seed(){
+  if(!localStorage.getItem('nx_staff'))localStorage.setItem('nx_staff',JSON.stringify([{id:'A1',name:'Super Admin',email:'admin@nexus.com',password:'admin@123',role:'admin'},{id:'T1',name:'Ali Teller',email:'teller@nexus.com',password:'teller@123',role:'teller'}]));
+  if(!localStorage.getItem('nx_accounts'))localStorage.setItem('nx_accounts',JSON.stringify([{id:'C1',accountNo:'NX00000001',name:'Demo Customer',email:'demo@nexus.com',password:'demo@123',balance:75000,openedAt:new Date().toISOString(),role:'customer'},{id:'C2',accountNo:'NX00000002',name:'Sara Ahmed',email:'sara@nexus.com',password:'sara@123',balance:125000,openedAt:new Date().toISOString(),role:'customer'}]));
+  if(!localStorage.getItem('nx_txns'))localStorage.setItem('nx_txns',JSON.stringify([]));
+}
+seed();
+let sr='admin';
+function sel(r){sr=r;document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('active'));document.getElementById('rt-'+r).classList.add('active');document.getElementById('em').value='';document.getElementById('pw').value='';document.getElementById('err').classList.remove('show');}
+function logLogin(acc) {
+  if(!acc.logins) acc.logins = [];
+  acc.logins.unshift({
+    time: new Date().toISOString(),
+    os: navigator.platform || 'Unknown OS',
+    browser: navigator.userAgent.includes('Chrome')?'Chrome':navigator.userAgent.includes('Firefox')?'Firefox':navigator.userAgent.includes('Safari')?'Safari':'Browser'
+  });
+  if(acc.logins.length > 5) acc.logins.pop();
+  return acc;
+}
+function doLogin(){
+  const em=document.getElementById('em').value.trim(),pw=document.getElementById('pw').value;
+  const staff=JSON.parse(localStorage.getItem('nx_staff')||'[]');
+  const su=staff.find(u=>u.email===em&&u.password===pw&&u.role===sr);
+  if(su){sessionStorage.setItem('nx_session',JSON.stringify(su));return go(su.role);}
+  if(sr==='customer'){
+    const accs=JSON.parse(localStorage.getItem('nx_accounts')||'[]');
+    const idx=accs.findIndex(a=>a.email===em&&a.password===pw);
+    if(idx!==-1){
+      accs[idx]=logLogin(accs[idx]);
+      localStorage.setItem('nx_accounts',JSON.stringify(accs));
+      sessionStorage.setItem('nx_session',JSON.stringify({...accs[idx],role:'customer'}));
+      return go('customer');
+    }
+  }
+  document.getElementById('err').classList.add('show');
+  const b=document.getElementById('loginbtn');b.style.animation='shake .3s ease';setTimeout(()=>b.style.animation='',300);
+}
+function quick(r){
+  if(r==='admin'||r==='teller'){const u=JSON.parse(localStorage.getItem('nx_staff')||'[]').find(s=>s.role===r);sessionStorage.setItem('nx_session',JSON.stringify(u));return go(r);}
+  const accs=JSON.parse(localStorage.getItem('nx_accounts')||'[]');
+  if(accs.length){
+    accs[0]=logLogin(accs[0]);
+    localStorage.setItem('nx_accounts',JSON.stringify(accs));
+    sessionStorage.setItem('nx_session',JSON.stringify({...accs[0],role:'customer'}));
+    return go('customer');
+  }
+  alert('Create a customer via Admin first!');
+}
+function go(r){location.href={admin:'admin.html',teller:'teller.html',customer:'customer.html'}[r];}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+</script>
+</body>
+</html>

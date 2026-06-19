@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teller Panel — Nexus Bank</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%230f766e%22/><text y=%22.9em%22 font-size=%2270%22 x=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22>🏦</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030d0c;--bg2:#071412;--bg3:#0d1f1d;--card:#0d1f1d;--border:rgba(20,184,166,.12);--border2:rgba(20,184,166,.28);--teal:#14b8a6;--teal2:#2dd4bf;--teal3:rgba(20,184,166,.1);--gold:#f59e0b;--gold2:rgba(245,158,11,.1);--goldbrd:rgba(245,158,11,.25);--red:#ef4444;--redbg:rgba(239,68,68,.08);--redbrd:rgba(239,68,68,.2);--green:#10b981;--greenbg:rgba(16,185,129,.08);--greenbrd:rgba(16,185,129,.2);--text:#e2faf8;--text2:#7ab8b3;--text3:#2d6b66;--shadow:0 4px 24px rgba(0,0,0,.5);--shadow2:0 0 0 3px rgba(20,184,166,.1)}
+[data-theme="light"]{--bg:#f0fdf9;--bg2:#ffffff;--bg3:#e6faf6;--card:#ffffff;--border:rgba(13,148,136,.15);--border2:rgba(13,148,136,.35);--teal:#0d9488;--teal2:#14b8a6;--teal3:rgba(13,148,136,.08);--gold:#d97706;--gold2:rgba(217,119,6,.08);--goldbrd:rgba(217,119,6,.25);--red:#dc2626;--redbg:rgba(220,38,38,.06);--redbrd:rgba(220,38,38,.2);--green:#059669;--greenbg:rgba(5,150,105,.06);--greenbrd:rgba(5,150,105,.2);--text:#0f1f1d;--text2:#2d6b66;--text3:#7ab8b3;--shadow:0 4px 20px rgba(13,148,136,.08);--shadow2:0 0 0 3px rgba(13,148,136,.1)}
+*{margin:0;padding:0;box-sizing:border-box;cursor:none}
+body{font-family:'Urbanist',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;transition:background .3s,color .3s}
+.cur{position:fixed;width:10px;height:10px;border-radius:50%;background:var(--gold);pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen}
+.cur-ring{position:fixed;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--gold);pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.45;transition:width .18s,height .18s,opacity .2s}
+body.c-hover .cur-ring{width:50px;height:50px;opacity:.2}
+body.c-click .cur-ring{width:22px;height:22px;opacity:.9}
+
+/* SIDEBAR */
+.sb{width:240px;min-height:100vh;position:fixed;left:0;top:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:50;transition:background .3s}
+.sb-top{padding:24px 20px;border-bottom:1px solid var(--border)}
+.sb-logo{display:flex;align-items:center;gap:11px;text-decoration:none;margin-bottom:20px}
+.sb-logo-ico{width:38px;height:38px;background:linear-gradient(135deg,#d97706,var(--gold));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 18px rgba(245,158,11,.3);flex-shrink:0}
+.sb-logo-name{font-size:18px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:var(--text)}
+.sb-role-badge{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--gold2);border:1px solid var(--goldbrd);border-radius:11px}
+.sb-role-ico{font-size:18px}
+.sb-role-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
+.sb-role-email{font-size:11px;color:var(--text3);margin-top:1px;font-family:'JetBrains Mono',monospace}
+.sbnav{padding:14px 12px;flex:1}
+.sbi{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--text2);transition:all .2s;margin-bottom:3px}
+.sbi:hover{background:var(--teal3);color:var(--text)}
+.sbi.active{background:var(--gold2);color:var(--gold);border:1px solid var(--goldbrd)}
+.sbi-ico{font-size:15px;width:20px;text-align:center}
+.sbi-cnt{margin-left:auto;background:var(--gold);color:#030d0c;font-size:10px;font-weight:800;padding:2px 7px;border-radius:50px}
+.sb-bot{padding:14px 12px;border-top:1px solid var(--border)}
+.sb-theme{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:11px;font-size:13px;font-weight:600;color:var(--text2);transition:all .2s;margin-bottom:4px}
+.sb-theme:hover{background:var(--teal3);color:var(--text)}
+.sb-logout{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:11px;font-size:13px;font-weight:600;color:var(--red);opacity:.7;transition:all .2s}
+.sb-logout:hover{background:var(--redbg);opacity:1}
+
+/* MAIN */
+.main{margin-left:240px;flex:1;padding:36px;min-width:0}
+.pg-hd{margin-bottom:28px}
+.pg-hd h1{font-size:28px;font-weight:900;letter-spacing:-.5px;margin-bottom:5px}
+.pg-hd p{font-size:14px;color:var(--text2)}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:var(--shadow);transition:all .2s}
+.stat:hover{transform:translateY(-2px)}
+.stat-ico{font-size:22px;margin-bottom:12px}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;letter-spacing:-1px}
+.stat-lbl{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-top:5px}
+.cv{color:var(--teal2)} .cg{color:var(--gold)} .cr{color:var(--red)}
+
+/* SEARCH SECTION */
+.search-section{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;margin-bottom:22px;box-shadow:var(--shadow)}
+.search-hd{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.search-hd-ico{width:42px;height:42px;border-radius:11px;background:var(--gold2);border:1px solid var(--goldbrd);display:flex;align-items:center;justify-content:center;font-size:18px}
+.search-hd h2{font-size:18px;font-weight:800}
+.search-hd p{font-size:12px;color:var(--text3);margin-top:2px}
+.search-row{display:flex;gap:12px;align-items:flex-end}
+.fg{flex:1}
+.fg label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:8px}
+.fg input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:13px 15px;font-size:15px;font-family:'JetBrains Mono',monospace;color:var(--text);outline:none;transition:all .2s;letter-spacing:1px}
+.fg input::placeholder{color:var(--text3);font-family:'Urbanist',sans-serif;letter-spacing:0}
+.fg input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,158,11,.1)}
+.btn-search{background:linear-gradient(135deg,#d97706,var(--gold));border:none;border-radius:11px;padding:13px 24px;font-size:14px;font-weight:800;font-family:'Urbanist',sans-serif;color:#030d0c;white-space:nowrap;transition:all .2s;box-shadow:0 4px 16px rgba(245,158,11,.25)}
+.btn-search:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(245,158,11,.35)}
+
+/* CUSTOMER CARD */
+.customer-found{display:none;margin-top:20px;animation:fadeIn .4s ease}
+.customer-found.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cust-card{background:linear-gradient(135deg,#071412,#0d2b28);border:1px solid var(--border2);border-radius:16px;padding:22px;margin-bottom:20px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden}
+[data-theme="light"] .cust-card{background:linear-gradient(135deg,#0f2d2a,#1a4540)}
+.cust-card::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(20,184,166,.15),transparent 70%)}
+.cust-av{width:60px;height:60px;border-radius:15px;background:linear-gradient(135deg,var(--teal),var(--teal2));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#030d0c;font-family:'JetBrains Mono',monospace;flex-shrink:0;box-shadow:0 0 20px rgba(20,184,166,.3)}
+.cust-info{flex:1;min-width:0}
+.cust-name{font-size:20px;font-weight:800;color:#e2faf8;letter-spacing:-.3px}
+.cust-acc{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--teal2);margin-top:4px}
+.cust-email{font-size:12px;color:rgba(255,255,255,.4);margin-top:2px}
+.cust-bal-wrap{text-align:right;flex-shrink:0}
+.cust-bal-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.35);font-weight:700}
+.cust-bal{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:var(--green);letter-spacing:-1px;margin-top:4px}
+
+/* OPERATION CARDS */
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.op-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:all .2s}
+.op-card:hover{border-color:var(--border2)}
+.op-hd{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.op-hd-ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ico-green{background:var(--greenbg);border:1px solid var(--greenbrd)}
+.ico-red{background:var(--redbg);border:1px solid var(--redbrd)}
+.op-hd h3{font-size:16px;font-weight:800}
+.op-hd p{font-size:11px;color:var(--text3);margin-top:1px}
+.op-amt input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:11px;padding:13px 15px;font-size:20px;font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--text);outline:none;transition:all .2s;margin-bottom:12px}
+.op-amt input:focus{border-color:var(--teal);box-shadow:var(--shadow2)}
+.btn-dep{width:100%;background:linear-gradient(135deg,#059669,var(--green));border:none;border-radius:11px;padding:13px;font-size:14px;font-weight:800;font-family:'Urbanist',sans-serif;color:white;transition:all .2s;box-shadow:0 4px 16px rgba(16,185,129,.25)}
+.btn-dep:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,185,129,.35)}
+.btn-wdw{width:100%;background:linear-gradient(135deg,#b91c1c,var(--red));border:none;border-radius:11px;padding:13px;font-size:14px;font-weight:800;font-family:'Urbanist',sans-serif;color:white;transition:all .2s;box-shadow:0 4px 16px rgba(239,68,68,.25)}
+.btn-wdw:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(239,68,68,.35)}
+
+/* NOT FOUND */
+.not-found{display:none;margin-top:16px;padding:20px;text-align:center;background:var(--redbg);border:1px solid var(--redbrd);border-radius:13px;color:var(--red);font-size:14px;font-weight:600;animation:fadeIn .3s ease}
+.not-found.show{display:block}
+
+/* RECEIPT MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:22px;padding:36px;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:mIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes mIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-ico{font-size:50px;text-align:center;display:block;margin-bottom:14px}
+.modal h3{font-size:22px;font-weight:900;text-align:center;margin-bottom:6px;letter-spacing:-.3px}
+.modal-sub{font-size:14px;color:var(--text2);text-align:center;margin-bottom:24px}
+.receipt-rows{background:var(--bg3);border-radius:13px;padding:16px;margin-bottom:20px}
+.receipt-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.receipt-row:last-child{border-bottom:none}
+.rr-key{font-size:12px;color:var(--text3)}
+.rr-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--text)}
+.rr-val.big{font-size:18px;color:var(--green)}
+.rr-val.big.red{color:var(--red)}
+.btn-close{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:11px;padding:13px;font-size:14px;font-weight:700;font-family:'Urbanist',sans-serif;color:var(--text2);transition:all .2s}
+.btn-close:hover{background:var(--teal3);color:var(--teal2);border-color:var(--teal)}
+
+/* RECENT OPS TABLE */
+.recent-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;margin-top:22px;box-shadow:var(--shadow)}
+.tbl-wrap{overflow-x:auto;border-radius:11px;border:1px solid var(--border);margin-top:0}
+table{width:100%;border-collapse:collapse}
+th{background:var(--bg3);padding:11px 14px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:13px 14px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--teal3)}
+.t-acc{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--teal2)}
+.t-dep{color:var(--green);font-family:'JetBrains Mono',monospace;font-weight:700}
+.t-wdw{color:var(--red);font-family:'JetBrains Mono',monospace;font-weight:700}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:28px;right:28px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:13px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:9px;animation:tIn .3s ease;min-width:240px;box-shadow:var(--shadow)}
+@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.ok{border-left:3px solid var(--green)} .toast.err{border-left:3px solid var(--red)}
+
+/* RESPONSIVE & POLISH */
+.mobile-header { display:none; align-items:center; justify-content:space-between; padding:15px 20px; background:var(--bg2); border-bottom:1px solid var(--border); margin-bottom: 20px; border-radius: 12px; box-shadow: var(--shadow); }
+.hamburger { font-size: 24px; cursor: pointer; background: var(--teal3); padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border2); color: var(--teal2); }
+@media(max-width: 900px) {
+  .sb { transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; }
+  .sb.open { transform: translateX(0); }
+  .main { margin-left: 0; padding: 15px; }
+  .mobile-header { display: flex; }
+  .ops-grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  .search-row { flex-direction: column; align-items: stretch; }
+  .search-row button { width: 100%; }
+}
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s; }
+.sidebar-overlay.show { display: block; opacity: 1; }
+
+.notif-bell { position: relative; cursor: pointer; font-size: 18px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg3); border-radius: 50%; border: 1px solid var(--border2); transition: all 0.2s; box-shadow: var(--shadow); }
+.notif-bell:hover { background: var(--teal3); transform: translateY(-2px); }
+.notif-badge { position: absolute; top: -2px; right: -2px; background: var(--red); color: white; font-size: 10px; font-weight: 900; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--card); }
+@media(min-width: 901px) { #desktop-bell { display: flex !important; } }
+
+#scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 3px; background: linear-gradient(90deg, var(--teal), var(--teal2)); z-index: 9999; transition: width 0.1s; }
+
+/* MODERN ANIMATIONS */
+@keyframes slideUpFade { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+.animate-enter { animation: slideUpFade 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
+.delay-1 { animation-delay: 0.05s; } .delay-2 { animation-delay: 0.1s; } .delay-3 { animation-delay: 0.15s; } .delay-4 { animation-delay: 0.2s; } .delay-5 { animation-delay: 0.25s; }
+body { animation: pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes pageFadeIn { from{ opacity:0; transform: scale(0.98); } to{ opacity:1; transform: scale(1); } }
+body.page-exit { opacity: 0 !important; transform: scale(0.98) !important; transition: all 0.3s ease-in !important; }
+.tilt-card { transform-style: preserve-3d; }
+</style>
+</head>
+<body>
+<div id="scroll-progress"></div>
+<div class="sidebar-overlay" id="sb-overlay" onclick="toggleSidebar()"></div>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="cur-ring"></div>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-top">
+    <a class="sb-logo" href="index.html">
+      <div class="sb-logo-ico">🏦</div>
+      <span class="sb-logo-name">Nexus</span>
+    </a>
+    <div class="sb-role-badge">
+      <span class="sb-role-ico">🏧</span>
+      <div>
+        <div class="sb-role-name">Teller / Cashier</div>
+        <div class="sb-role-email" id="sb-email">—</div>
+      </div>
+    </div>
+  </div>
+  <nav class="sbnav">
+    <div class="sbi active"><span class="sbi-ico">🏠</span> Cash Operations</div>
+    <div class="sbi" onclick="document.getElementById('recent-ops').scrollIntoView({behavior:'smooth'})"><span class="sbi-ico">📋</span> Today's Log <span class="sbi-cnt" id="today-cnt">0</span></div>
+  </nav>
+  <div class="sb-bot">
+    <div class="sb-theme" onclick="toggleTheme()"><span>🌙</span><span id="theme-lbl">Dark Mode</span></div>
+    <div class="sb-logout" onclick="logout()"><span>🚪</span> Sign Out</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <!-- MOBILE HEADER -->
+  <div class="mobile-header">
+    <div class="hamburger" onclick="toggleSidebar()">☰</div>
+    <div style="font-weight: 900; font-size: 18px; letter-spacing: 1px;">Nexus Teller</div>
+    <div class="notif-bell" onclick="toast('You have 0 new notifications', 'ok')">
+      🔔<div class="notif-badge" style="display:none">0</div>
+    </div>
+  </div>
+
+  <div class="pg-hd animate-enter delay-1" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+    <div>
+      <h1>Teller Panel</h1>
+      <p>Handle cash deposits and withdrawals for customers.</p>
+    </div>
+    <div class="notif-bell" style="display:none;" id="desktop-bell" onclick="toast('You have 0 new notifications', 'ok')">
+      🔔<div class="notif-badge" style="display:none">0</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats animate-enter delay-2">
+    <div class="stat tilt-card s1"><div class="stat-ico">⬆️</div><div class="stat-val cgg" id="st-dep">PKR 0</div><div class="stat-lbl">Deposited Today</div></div>
+    <div class="stat tilt-card s2"><div class="stat-ico">⬇️</div><div class="stat-val cr" id="st-wdw">PKR 0</div><div class="stat-lbl">Withdrawn Today</div></div>
+    <div class="stat tilt-card s3"><div class="stat-ico">🔄</div><div class="stat-val cv" id="st-ops">0</div><div class="stat-lbl">Operations Today</div></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-hd">
+      <div class="search-hd-ico">🔍</div>
+      <div><h2>Find Customer Account</h2><p>Search by Account Number to perform cash operations</p></div>
+    </div>
+    <div class="search-row">
+      <div class="fg">
+        <label>Account Number</label>
+        <input type="text" id="f-search" placeholder="e.g. NX83749201" onkeydown="if(event.key==='Enter')searchAccount()">
+      </div>
+      <button class="btn-search" onclick="searchAccount()">🔍 Search</button>
+    </div>
+    <div class="not-found" id="not-found">❌ No account found with this account number. Please verify and try again.</div>
+
+    <!-- CUSTOMER FOUND -->
+    <div class="customer-found" id="cust-found">
+      <div class="cust-card">
+        <div class="cust-av" id="c-av">?</div>
+        <div class="cust-info">
+          <div class="cust-name" id="c-name">—</div>
+          <div class="cust-acc" id="c-acc">—</div>
+          <div class="cust-email" id="c-email">—</div>
+        </div>
+        <div class="cust-bal-wrap">
+          <div class="cust-bal-lbl">Current Balance</div>
+          <div class="cust-bal" id="c-bal">PKR 0</div>
+        </div>
+      </div>
+
+      <!-- OPERATIONS -->
+      <div class="ops-grid animate-enter delay-3">
+        <!-- DEPOSIT -->
+        <div class="op-card tilt-card">
+          <div class="op-hd">
+            <div class="op-hd-ico ico-green">💵</div>
+            <div><h3>Cash Deposit</h3><p>Add funds to account</p></div>
+          </div>
+          <div class="op-amt">
+            <input type="number" id="dep-amt" placeholder="0" min="1">
+          </div>
+          <button class="btn-dep" onclick="doDeposit()">⬆️ Deposit Funds</button>
+        </div>
+        <!-- WITHDRAW -->
+        <div class="op-card">
+          <div class="op-hd">
+            <div class="op-hd-ico ico-red">💸</div>
+            <div><h3>Cash Withdrawal</h3><p>Deduct funds from account</p></div>
+          </div>
+          <div class="op-amt">
+            <input type="number" id="wdw-amt" placeholder="0" min="1">
+          </div>
+          <button class="btn-wdw" onclick="doWithdraw()">⬇️ Process Withdrawal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT OPS -->
+  <div class="recent-card" id="recent-ops">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div style="width:40px;height:40px;border-radius:11px;background:var(--gold2);border:1px solid var(--goldbrd);display:flex;align-items:center;justify-content:center;font-size:17px">📋</div>
+      <div><h2 style="font-size:17px;font-weight:800">Today's Operations Log</h2><p style="font-size:12px;color:var(--text3)">All cash transactions processed today</p></div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Type</th><th>Customer</th><th>Account No.</th><th>Amount</th><th>Time</th></tr></thead>
+      <tbody id="ops-tbody"></tbody>
+    </table></div>
+  </div>
+</main>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <span class="modal-ico" id="m-ico">✅</span>
+    <h3 id="m-title">Transaction Complete</h3>
+    <p class="modal-sub" id="m-sub">—</p>
+    <div class="receipt-rows">
+      <div class="receipt-row"><span class="rr-key">Customer</span><span class="rr-val" id="r-name">—</span></div>
+      <div class="receipt-row"><span class="rr-key">Account No.</span><span class="rr-val" id="r-acc">—</span></div>
+      <div class="receipt-row"><span class="rr-key">Amount</span><span class="rr-val big" id="r-amt">—</span></div>
+      <div class="receipt-row"><span class="rr-key">New Balance</span><span class="rr-val" id="r-bal">—</span></div>
+      <div class="receipt-row"><span class="rr-key">Time</span><span class="rr-val" id="r-time">—</span></div>
+      <div class="receipt-row"><span class="rr-key">Processed By</span><span class="rr-val" id="r-teller">—</span></div>
+    </div>
+    <button class="btn-close" onclick="closeModal()">✓ Close Receipt</button>
+  </div>
+</div>
+
+<div class="toast-wrap" id="tw"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.addEventListener('mousedown',()=>document.body.classList.add('c-click'));
+document.addEventListener('mouseup',()=>document.body.classList.remove('c-click'));
+setTimeout(()=>document.querySelectorAll('button,.sbi,.sb-theme,.sb-logout').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('c-hover'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('c-hover'));
+}),300);
+
+// ── THEME ──
+const th=localStorage.getItem('nx_theme')||'dark';
+document.documentElement.setAttribute('data-theme',th);
+document.body.setAttribute('data-theme',th);
+document.getElementById('theme-lbl').textContent=th==='dark'?'Dark Mode':'Light Mode';
+function toggleTheme(){
+  const t=document.body.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  document.body.setAttribute('data-theme',t);
+  localStorage.setItem('nx_theme',t);
+  document.getElementById('theme-lbl').textContent=t==='dark'?'Dark Mode':'Light Mode';
+}
+
+// ── RESPONSIVE ANIMATIONS ──
+function toggleSidebar() {
+  document.querySelector('.sb').classList.toggle('open');
+  document.getElementById('sb-overlay').classList.toggle('show');
+}
+window.addEventListener('scroll', () => {
+  const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+  const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+  const scrolled = (winScroll / height) * 100;
+  document.getElementById('scroll-progress').style.width = scrolled + '%';
+});
+function animateValue(id, start, end, duration, isCurrency=false) {
+  const obj = document.getElementById(id);
+  if(!obj) return;
+  let startTimestamp = null;
+  const step = (timestamp) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4);
+    const val = progress === 1 ? end : start + (end - start) * ease;
+    if(isCurrency) {
+      if(val >= 1e6) obj.textContent = 'PKR ' + (val/1e6).toFixed(1)+'M';
+      else if(val >= 1000) obj.textContent = 'PKR ' + (val/1000).toFixed(0)+'K';
+      else obj.textContent = 'PKR ' + Math.floor(val).toLocaleString();
+    } else {
+      obj.textContent = Math.floor(val);
+    }
+    if (progress < 1) window.requestAnimationFrame(step);
+  };
+  window.requestAnimationFrame(step);
+}
+
+// ── AUTH ──
+const sess=sessionStorage.getItem('nx_session');
+if(!sess)location.href='index.html';
+const user=JSON.parse(sess||'{}');
+if(user.role!=='teller')location.href='index.html';
+if(window.VanillaTilt) VanillaTilt.init(document.querySelectorAll(".tilt-card"), { max: 3, speed: 1000, glare: true, "max-glare": 0.05 });
+document.getElementById('sb-email').textContent=user.email;
+
+// ── HELPERS ──
+const getAccounts=()=>JSON.parse(localStorage.getItem('nx_accounts')||'[]');
+const saveAccounts=a=>localStorage.setItem('nx_accounts',JSON.stringify(a));
+const getTxns=()=>JSON.parse(localStorage.getItem('nx_txns')||'[]');
+const saveTxns=t=>localStorage.setItem('nx_txns',JSON.stringify(t));
+let foundCustomer=null;
+
+function toast(msg,type='ok'){
+  const w=document.getElementById('tw'),t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${type==='ok'?'✅':'❌'}</span><span>${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300)},3500);
+}
+
+// ── SEARCH ──
+function searchAccount(){
+  const accNo=document.getElementById('f-search').value.trim().toUpperCase();
+  const accounts=getAccounts();
+  const found=accounts.find(a=>a.accountNo.toUpperCase()===accNo);
+  document.getElementById('not-found').classList.remove('show');
+  document.getElementById('cust-found').classList.remove('show');
+  foundCustomer=null;
+  if(!accNo){toast('Please enter an account number','err');return;}
+  if(!found){document.getElementById('not-found').classList.add('show');return;}
+  foundCustomer=found;
+  renderCustomerCard();
+  document.getElementById('cust-found').classList.add('show');
+}
+
+function renderCustomerCard(){
+  if(!foundCustomer)return;
+  document.getElementById('c-av').textContent=foundCustomer.name[0].toUpperCase();
+  document.getElementById('c-name').textContent=foundCustomer.name;
+  document.getElementById('c-acc').textContent=foundCustomer.accountNo;
+  document.getElementById('c-email').textContent=foundCustomer.email;
+  document.getElementById('c-bal').innerHTML='PKR '+Number(foundCustomer.balance).toLocaleString()+(foundCustomer.status==='frozen'?' <span style="font-size:12px;color:var(--red);background:var(--redbg);padding:2px 6px;border-radius:4px;margin-left:6px">❄️ FROZEN</span>':'');
+}
+
+// ── DEPOSIT ──
+function doDeposit(){
+  if(localStorage.getItem('nx_global_halt')==='true') {
+    toast('System is currently undergoing maintenance. Operations are temporarily halted.','err');
+    return;
+  }
+  const amount=parseFloat(document.getElementById('dep-amt').value);
+  if(!foundCustomer){toast('No customer selected','err');return;}
+  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
+  const accounts=getAccounts();
+  const idx=accounts.findIndex(a=>a.accountNo===foundCustomer.accountNo);
+  if(idx===-1){toast('Account not found','err');return;}
+  if(accounts[idx].status==='frozen'){toast('Account is frozen. Operations disabled.','err');return;}
+  accounts[idx].balance+=amount;
+  saveAccounts(accounts);
+  foundCustomer=accounts[idx];
+  const txns=getTxns();
+  txns.push({id:'T'+Date.now(),type:'deposit',accountNo:foundCustomer.accountNo,amount,desc:'Cash Deposit by Teller',teller:user.name,date:new Date().toISOString()});
+  saveTxns(txns);
+  renderCustomerCard();
+  document.getElementById('dep-amt').value='';
+  showReceipt('deposit',amount,accounts[idx].balance);
+  renderAll();
+}
+
+// ── WITHDRAWAL ──
+function doWithdraw(){
+  if(localStorage.getItem('nx_global_halt')==='true') {
+    toast('System is currently undergoing maintenance. Operations are temporarily halted.','err');
+    return;
+  }
+  const amount=parseFloat(document.getElementById('wdw-amt').value);
+  if(!foundCustomer){toast('No customer selected','err');return;}
+  if(!amount||amount<=0){toast('Enter a valid amount','err');return;}
+  const accounts=getAccounts();
+  const idx=accounts.findIndex(a=>a.accountNo===foundCustomer.accountNo);
+  if(idx===-1){toast('Account not found','err');return;}
+  if(accounts[idx].status==='frozen'){toast('Account is frozen. Operations disabled.','err');return;}
+  if(amount>accounts[idx].balance){toast('Insufficient balance — PKR '+Number(accounts[idx].balance).toLocaleString()+' available','err');return;}
+  accounts[idx].balance-=amount;
+  saveAccounts(accounts);
+  foundCustomer=accounts[idx];
+  const txns=getTxns();
+  txns.push({id:'T'+Date.now(),type:'withdrawal',accountNo:foundCustomer.accountNo,amount,desc:'Cash Withdrawal by Teller',teller:user.name,date:new Date().toISOString()});
+  saveTxns(txns);
+  renderCustomerCard();
+  document.getElementById('wdw-amt').value='';
+  showReceipt('withdrawal',amount,accounts[idx].balance);
+  renderAll();
+}
+
+// ── RECEIPT MODAL ──
+function showReceipt(type,amount,newBal){
+  const isDep=type==='deposit';
+  document.getElementById('m-ico').textContent=isDep?'💵':'💸';
+  document.getElementById('m-title').textContent=isDep?'Deposit Successful':'Withdrawal Processed';
+  document.getElementById('m-sub').textContent=isDep?'Cash has been added to the account':'Cash has been deducted from the account';
+  document.getElementById('r-name').textContent=foundCustomer.name;
+  document.getElementById('r-acc').textContent=foundCustomer.accountNo;
+  const amtEl=document.getElementById('r-amt');
+  amtEl.textContent=(isDep?'+ ':'- ')+'PKR '+amount.toLocaleString();
+  amtEl.className='rr-val big'+(isDep?'':' red');
+  document.getElementById('r-bal').textContent='PKR '+Number(newBal).toLocaleString();
+  document.getElementById('r-time').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('r-teller').textContent=user.name;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+
+// ── RENDER STATS & TABLE ──
+let prevDep = 0, prevWdw = 0, prevOps = 0;
+function renderAll(){
+  const today=new Date().toDateString();
+  const txns=getTxns().filter(t=>new Date(t.date).toDateString()===today&&(t.type==='deposit'||t.type==='withdrawal'));
+  const deposits=txns.filter(t=>t.type==='deposit').reduce((s,t)=>s+t.amount,0);
+  const withdrawals=txns.filter(t=>t.type==='withdrawal').reduce((s,t)=>s+t.amount,0);
+  
+  animateValue('st-dep', prevDep, deposits, 1500, true);
+  animateValue('st-wdw', prevWdw, withdrawals, 1500, true);
+  animateValue('st-ops', prevOps, txns.length, 1500, false);
+  
+  prevDep = deposits; prevWdw = withdrawals; prevOps = txns.length;
+
+  document.getElementById('today-cnt').textContent=txns.length;
+
+  const accounts=getAccounts();
+  const all=getTxns().filter(t=>t.type==='deposit'||t.type==='withdrawal').sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,15);
+  const tbody=document.getElementById('ops-tbody');
+  if(!all.length){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">📭 No cash operations recorded yet.</td></tr>`;return;}
+  const acc=getAccounts();
+  tbody.innerHTML=all.map(t=>{
+    const a=acc.find(x=>x.accountNo===t.accountNo);
+    return`<tr>
+      <td>${t.type==='deposit'?'<span style="color:var(--green);font-weight:700">⬆️ Deposit</span>':'<span style="color:var(--red);font-weight:700">⬇️ Withdrawal</span>'}</td>
+      <td>${a?a.name:'Unknown'}</td>
+      <td><span class="t-acc">${t.accountNo}</span></td>
+      <td>${t.type==='deposit'?`<span class="t-dep">+ PKR ${Number(t.amount).toLocaleString()}</span>`:`<span class="t-wdw">- PKR ${Number(t.amount).toLocaleString()}</span>`}</td>
+      <td style="font-size:12px;color:var(--text3)">${new Date(t.date).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</td>
+    </tr>`;
+  }).join('');
+}
+
+function logout(){sessionStorage.removeItem('nx_session');document.body.classList.add('page-exit');setTimeout(()=>location.href='index.html', 300);}
+renderAll();
+setInterval(renderAll,5000);
+</script>
+</body>
+</html>
